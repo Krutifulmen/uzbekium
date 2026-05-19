@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate build files
+        run: |
+          echo "Running GN generation"
+          gn gen out/Default
+
+      - name: Build browser
+        run: |
+          autoninja -C out/Default chrome
+
+      - name: Archive build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: uzbekium-build-${{ github.sha }}
+          path: |
+            out/Default/chrome
+            out/Default/*.pak
+            out/Default/*.so
+            out/Default/*.dll
+            out/Default/*.exe
+          if-no-files-found: warn
